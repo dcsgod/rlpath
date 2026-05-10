@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reinforcement Learning — Complete Roadmap</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&family=Syne+Mono&display=swap');
+
+:root {
+–bg: #0a0c0f;
+–surface: #111318;
+–surface2: #161a22;
+–border: #1e2430;
+–border2: #2a3040;
+–accent: #00d4aa;
+–accent2: #0090ff;
+–accent3: #ff6b35;
+–accent4: #a855f7;
+–text: #e2e8f0;
+–text2: #8892a4;
+–text3: #4a5568;
+–glow: rgba(0, 212, 170, 0.15);
+–glow2: rgba(0, 144, 255, 0.1);
+}
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 13px;
+line-height: 1.7;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image:
+linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+background-size: 40px 40px;
+pointer-events: none;
+z-index: 0;
+}
+
+/* Ambient glow blobs */
+.glow-blob {
+position: fixed;
+border-radius: 50%;
+filter: blur(100px);
+pointer-events: none;
+z-index: 0;
+opacity: 0.35;
+}
+.glow-blob-1 { width: 500px; height: 500px; background: rgba(0,212,170,0.12); top: -100px; left: -100px; }
+.glow-blob-2 { width: 400px; height: 400px; background: rgba(0,144,255,0.1); bottom: 200px; right: -100px; }
+.glow-blob-3 { width: 300px; height: 300px; background: rgba(168,85,247,0.08); top: 50%; left: 40%; }
+
+/* === HEADER === */
+header {
+position: relative;
+z-index: 10;
+border-bottom: 1px solid var(–border);
+padding: 60px 40px 40px;
+max-width: 1200px;
+margin: 0 auto;
+}
+
+.header-label {
+font-family: ‘Syne Mono’, monospace;
+color: var(–accent);
+font-size: 11px;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+margin-bottom: 16px;
+opacity: 0.8;
+}
+
+h1 {
+font-family: ‘Syne’, sans-serif;
+font-size: clamp(32px, 5vw, 56px);
+font-weight: 800;
+line-height: 1.1;
+letter-spacing: -0.02em;
+color: var(–text);
+margin-bottom: 8px;
+}
+
+h1 span { color: var(–accent); }
+
+.header-sub {
+font-family: ‘JetBrains Mono’, monospace;
+color: var(–text2);
+font-size: 13px;
+max-width: 680px;
+margin: 16px 0 32px;
+line-height: 1.8;
+}
+
+.stats-row {
+display: flex;
+gap: 32px;
+flex-wrap: wrap;
+}
+
+.stat {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.stat-num {
+font-family: ‘Syne’, sans-serif;
+font-size: 28px;
+font-weight: 800;
+color: var(–accent);
+line-height: 1;
+}
+
+.stat-label {
+font-size: 11px;
+color: var(–text3);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+}
+
+/* === NAV TABS === */
+.nav-tabs {
+position: sticky;
+top: 0;
+z-index: 100;
+background: rgba(10, 12, 15, 0.92);
+backdrop-filter: blur(12px);
+border-bottom: 1px solid var(–border);
+}
+
+.nav-inner {
+max-width: 1200px;
+margin: 0 auto;
+padding: 0 40px;
+display: flex;
+gap: 4px;
+overflow-x: auto;
+scrollbar-width: none;
+}
+
+.nav-inner::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+background: none;
+border: none;
+color: var(–text3);
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 11px;
+padding: 14px 16px;
+cursor: pointer;
+white-space: nowrap;
+letter-spacing: 0.05em;
+text-transform: uppercase;
+border-bottom: 2px solid transparent;
+transition: all 0.2s;
+position: relative;
+top: 1px;
+}
+
+.tab-btn:hover { color: var(–text2); }
+.tab-btn.active { color: var(–accent); border-bottom-color: var(–accent); }
+
+/* === MAIN CONTENT === */
+main {
+max-width: 1200px;
+margin: 0 auto;
+padding: 0 40px 80px;
+position: relative;
+z-index: 1;
+}
+
+/* === PHASE SECTION === */
+.phase {
+margin-top: 60px;
+scroll-margin-top: 60px;
+}
+
+.phase-header {
+display: flex;
+align-items: flex-start;
+gap: 24px;
+margin-bottom: 32px;
+padding-bottom: 24px;
+border-bottom: 1px solid var(–border);
+}
+
+.phase-num {
+font-family: ‘Syne’, sans-serif;
+font-size: 11px;
+font-weight: 700;
+color: var(–accent);
+background: var(–surface);
+border: 1px solid var(–border2);
+padding: 6px 12px;
+border-radius: 4px;
+white-space: nowrap;
+letter-spacing: 0.1em;
+flex-shrink: 0;
+margin-top: 4px;
+}
+
+.phase-meta { flex: 1; }
+
+.phase-title {
+font-family: ‘Syne’, sans-serif;
+font-size: 26px;
+font-weight: 700;
+color: var(–text);
+letter-spacing: -0.01em;
+margin-bottom: 8px;
+}
+
+.phase-desc {
+color: var(–text2);
+font-size: 12px;
+max-width: 640px;
+line-height: 1.8;
+margin-bottom: 12px;
+}
+
+.phase-tags {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+align-items: center;
+}
+
+.phase-tag {
+font-size: 10px;
+color: var(–text3);
+border: 1px solid var(–border);
+padding: 3px 8px;
+border-radius: 3px;
+text-transform: uppercase;
+letter-spacing: 0.1em;
+}
+
+.phase-time {
+font-size: 10px;
+color: var(–accent);
+border: 1px solid rgba(0,212,170,0.3);
+padding: 3px 8px;
+border-radius: 3px;
+letter-spacing: 0.1em;
+}
+
+.diff-badge {
+font-size: 10px;
+padding: 3px 8px;
+border-radius: 3px;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
+.diff-foundation { color: #00d4aa; border: 1px solid rgba(0,212,170,0.3); }
+.diff-intermediate { color: #0090ff; border: 1px solid rgba(0,144,255,0.3); }
+.diff-core { color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+.diff-advanced { color: #ff6b35; border: 1px solid rgba(255,107,53,0.3); }
+.diff-expert { color: #a855f7; border: 1px solid rgba(168,85,247,0.3); }
+
+/* === MATH BOX === */
+.math-box {
+background: var(–surface);
+border: 1px solid var(–border2);
+border-left: 3px solid var(–accent);
+border-radius: 4px;
+padding: 20px 24px;
+margin-bottom: 28px;
+}
+
+.math-box-title {
+font-family: ‘Syne’, sans-serif;
+font-size: 11px;
+font-weight: 700;
+color: var(–accent);
+text-transform: uppercase;
+letter-spacing: 0.15em;
+margin-bottom: 16px;
+}
+
+.math-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+gap: 12px;
+}
+
+.math-item {
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 4px;
+padding: 12px 14px;
+}
+
+.math-item-name {
+font-size: 11px;
+font-weight: 700;
+color: var(–accent2);
+margin-bottom: 4px;
+font-family: ‘Syne Mono’, monospace;
+}
+
+.math-item-desc {
+font-size: 11px;
+color: var(–text2);
+line-height: 1.6;
+}
+
+/* === TOPIC GRID === */
+.topics-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+gap: 16px;
+}
+
+.topic-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 6px;
+overflow: hidden;
+transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.topic-card:hover {
+border-color: var(–border2);
+box-shadow: 0 0 20px var(–glow);
+}
+
+.topic-card-header {
+padding: 16px 18px 12px;
+border-bottom: 1px solid var(–border);
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.topic-icon {
+font-size: 16px;
+flex-shrink: 0;
+width: 28px;
+text-align: center;
+}
+
+.topic-card-title {
+font-family: ‘Syne’, sans-serif;
+font-size: 14px;
+font-weight: 700;
+color: var(–text);
+margin-bottom: 3px;
+}
+
+.topic-card-subtitle {
+font-size: 10px;
+color: var(–text3);
+letter-spacing: 0.05em;
+}
+
+.topic-resources {
+padding: 8px 0;
+}
+
+.resource-link {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+padding: 9px 18px;
+text-decoration: none;
+color: var(–text2);
+font-size: 11.5px;
+transition: background 0.15s, color 0.15s;
+border-bottom: 1px solid var(–border);
+}
+
+.resource-link:last-child { border-bottom: none; }
+
+.resource-link:hover {
+background: var(–surface2);
+color: var(–text);
+}
+
+.resource-type {
+font-size: 9px;
+font-weight: 700;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+padding: 2px 6px;
+border-radius: 2px;
+flex-shrink: 0;
+margin-top: 1px;
+}
+
+.type-paper { background: rgba(168,85,247,0.15); color: #a855f7; border: 1px solid rgba(168,85,247,0.25); }
+.type-book  { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.25); }
+.type-video { background: rgba(255,107,53,0.15); color: #ff6b35; border: 1px solid rgba(255,107,53,0.25); }
+.type-course{ background: rgba(0,212,170,0.15); color: #00d4aa; border: 1px solid rgba(0,212,170,0.25); }
+.type-doc   { background: rgba(0,144,255,0.15); color: #0090ff; border: 1px solid rgba(0,144,255,0.25); }
+.type-tool  { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.25); }
+.type-article{ background: rgba(99,102,241,0.15); color: #6366f1; border: 1px solid rgba(99,102,241,0.25); }
+
+.resource-body { flex: 1; }
+
+.resource-title {
+color: var(–text);
+font-size: 12px;
+font-weight: 500;
+line-height: 1.5;
+margin-bottom: 2px;
+}
+
+.resource-desc {
+font-size: 10.5px;
+color: var(–text3);
+line-height: 1.5;
+}
+
+/* === INTERVIEW BOX === */
+.interview-section {
+margin-top: 40px;
+background: var(–surface);
+border: 1px solid var(–border2);
+border-radius: 6px;
+overflow: hidden;
+}
+
+.interview-header {
+padding: 16px 24px;
+border-bottom: 1px solid var(–border);
+font-family: ‘Syne’, sans-serif;
+font-size: 14px;
+font-weight: 700;
+color: var(–text);
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.interview-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.interview-company {
+padding: 20px 24px;
+border-right: 1px solid var(–border);
+border-bottom: 1px solid var(–border);
+}
+
+.interview-company:nth-child(even) { border-right: none; }
+
+.company-name {
+font-family: ‘Syne’, sans-serif;
+font-size: 12px;
+font-weight: 700;
+margin-bottom: 12px;
+padding-bottom: 8px;
+border-bottom: 1px solid var(–border);
+}
+
+.interview-q {
+font-size: 11px;
+color: var(–text2);
+padding: 5px 0;
+padding-left: 14px;
+position: relative;
+line-height: 1.6;
+}
+
+.interview-q::before {
+content: ‘→’;
+position: absolute;
+left: 0;
+color: var(–accent);
+font-size: 10px;
+}
+
+/* === PAPERS SECTION === */
+.papers-section {
+margin-top: 40px;
+}
+
+.papers-title {
+font-family: ‘Syne’, sans-serif;
+font-size: 18px;
+font-weight: 700;
+color: var(–text);
+margin-bottom: 20px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.papers-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+gap: 12px;
+}
+
+.paper-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 6px;
+padding: 16px 18px;
+text-decoration: none;
+display: block;
+transition: border-color 0.2s, transform 0.2s;
+}
+
+.paper-card:hover {
+border-color: rgba(168,85,247,0.4);
+transform: translateY(-1px);
+}
+
+.paper-card .paper-year {
+font-size: 10px;
+color: var(–accent4);
+letter-spacing: 0.1em;
+margin-bottom: 4px;
+}
+
+.paper-card .paper-name {
+font-size: 12px;
+font-weight: 600;
+color: var(–text);
+line-height: 1.5;
+margin-bottom: 6px;
+}
+
+.paper-card .paper-desc {
+font-size: 11px;
+color: var(–text3);
+line-height: 1.6;
+}
+
+.star { color: var(–accent3); }
+
+/* === DIVIDER === */
+.section-divider {
+border: none;
+border-top: 1px solid var(–border);
+margin: 50px 0 0;
+}
+
+/* === FOOTER === */
+footer {
+border-top: 1px solid var(–border);
+padding: 24px 40px;
+max-width: 1200px;
+margin: 0 auto;
+text-align: center;
+color: var(–text3);
+font-size: 11px;
+position: relative;
+z-index: 1;
+}
+
+/* === COLLAPSE === */
+.collapse-toggle {
+background: none;
+border: 1px solid var(–border);
+color: var(–text3);
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 10px;
+padding: 5px 10px;
+border-radius: 3px;
+cursor: pointer;
+text-transform: uppercase;
+letter-spacing: 0.1em;
+transition: all 0.2s;
+margin-bottom: 20px;
+}
+.collapse-toggle:hover { color: var(–text2); border-color: var(–border2); }
+
+.phase-body.collapsed { display: none; }
+
+@media (max-width: 768px) {
+header { padding: 40px 20px 30px; }
+.nav-inner { padding: 0 20px; }
+main { padding: 0 20px 60px; }
+.topics-grid { grid-template-columns: 1fr; }
+.math-grid { grid-template-columns: 1fr; }
+.papers-grid { grid-template-columns: 1fr; }
+.stats-row { gap: 20px; }
+.phase-header { flex-direction: column; gap: 12px; }
+}
+
+/* Animations */
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.phase { animation: fadeIn 0.4s ease both; }
+</style>
+
+</head>
+<body>
+
+<div class="glow-blob glow-blob-1"></div>
+<div class="glow-blob glow-blob-2"></div>
+<div class="glow-blob glow-blob-3"></div>
+
+<header>
+  <div class="header-label">// Complete Learning Roadmap</div>
+  <h1>Reinforcement Learning<br><span>Master Reference</span></h1>
+  <p class="header-sub">
+    Every topic, every resource — books, papers, videos, courses, implementations — organized into 6 phases from zero to research/industry-ready. Covers Markov Decision Processes through RLHF, multi-agent systems, and offline RL.
+  </p>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Phases</div></div>
+    <div class="stat"><div class="stat-num">35+</div><div class="stat-label">Topics</div></div>
+    <div class="stat"><div class="stat-num">180+</div><div class="stat-label">Resources</div></div>
+    <div class="stat"><div class="stat-num">60+</div><div class="stat-label">Key Papers</div></div>
+    <div class="stat"><div class="stat-num">12–18</div><div class="stat-label">Months to Master</div></div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="scrollTo('prereqs')">Prerequisites</button>
+    <button class="tab-btn" onclick="scrollTo('foundations')">RL Foundations</button>
+    <button class="tab-btn" onclick="scrollTo('deep-rl')">Deep RL</button>
+    <button class="tab-btn" onclick="scrollTo('advanced')">Advanced Methods</button>
+    <button class="tab-btn" onclick="scrollTo('systems')">Systems & Scale</button>
+    <button class="tab-btn" onclick="scrollTo('frontier')">Frontier & Interview</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ======================================================= PHASE 1 -->
+
+<section class="phase" id="prereqs">
+  <div class="phase-header">
+    <div class="phase-num">01</div>
+    <div class="phase-meta">
+      <div class="phase-title">Prerequisites & Foundations</div>
+      <div class="phase-desc">
+        Before writing a single Bellman equation, you need solid Python, linear algebra, probability theory, and optimization fluency. Most people plateau because they skip the math. This phase is non-negotiable.
+      </div>
+      <div class="phase-tags">
+        <span class="phase-time">⏱ 6–8 weeks</span>
+        <span class="phase-tag">Python · Math · Stats · Optimization</span>
+        <span class="diff-badge diff-foundation">Foundation</span>
+      </div>
+    </div>
+  </div>
+
+<button class="collapse-toggle" onclick="toggle(this)">▼ Collapse</button>
+
+  <div class="phase-body">
+    <div class="math-box">
+      <div class="math-box-title">// Mathematics Required</div>
+      <div class="math-grid">
+        <div class="math-item"><div class="math-item-name">Probability & Statistics</div><div class="math-item-desc">Random variables, expectations, Bayes' theorem, Markov chains, Monte Carlo estimation</div></div>
+        <div class="math-item"><div class="math-item-name">Linear Algebra</div><div class="math-item-desc">Matrix operations, eigendecomposition, SVD, norms — for policy/value function representations</div></div>
+        <div class="math-item"><div class="math-item-name">Calculus & Optimization</div><div class="math-item-desc">Gradients, chain rule, Lagrangians, convex optimization, stochastic gradient descent</div></div>
+        <div class="math-item"><div class="math-item-name">Dynamic Programming</div><div class="math-item-desc">Recursion, memoization, Bellman optimality — DP is the conceptual core of all RL</div></div>
+        <div class="math-item"><div class="math-item-name">Information Theory</div><div class="math-item-desc">Entropy, KL divergence, mutual information — essential for policy entropy regularization</div></div>
+        <div class="math-item"><div class="math-item-name">Stochastic Processes</div><div class="math-item-desc">Markov chains, steady-state distributions, martingales, temporal difference theory</div></div>
+      </div>
+    </div>
+
+```
+<div class="topics-grid">
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🐍</div>
+      <div>
+        <div class="topic-card-title">Python & ML Libraries</div>
+        <div class="topic-card-subtitle">NumPy · PyTorch · JAX · OpenAI Gym</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://pytorch.org/tutorials/" class="resource-link" target="_blank"><span class="resource-type type-doc">Docs</span><div class="resource-body"><div class="resource-title">PyTorch Official Tutorials</div><div class="resource-desc">Tensors → autograd → neural nets — the standard deep learning framework for RL</div></div></a>
+      <a href="https://jax.readthedocs.io/en/latest/tutorials.html" class="resource-link" target="_blank"><span class="resource-type type-doc">Docs</span><div class="resource-body"><div class="resource-title">JAX Documentation</div><div class="resource-desc">JIT, vmap, grad — JAX is increasingly used for fast RL research (especially Brax, Gymnax)</div></div></a>
+      <a href="https://numpy.org/doc/stable/user/quickstart.html" class="resource-link" target="_blank"><span class="resource-type type-doc">Docs</span><div class="resource-body"><div class="resource-title">NumPy Quickstart</div><div class="resource-desc">Array manipulation, broadcasting, vectorization — foundational for efficient RL rollouts</div></div></a>
+      <a href="https://gymnasium.farama.org/" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">Gymnasium (OpenAI Gym successor)</div><div class="resource-desc">Standard RL environment API — CartPole, MuJoCo, Atari. Understand env.step(), reset()</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">∑</div>
+      <div>
+        <div class="topic-card-title">Probability & Statistics</div>
+        <div class="topic-card-subtitle">Distributions · Expectations · Markov Chains</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://www.probabilitycourse.com/" class="resource-link" target="_blank"><span class="resource-type type-book">Book</span><div class="resource-body"><div class="resource-title">Introduction to Probability — Blitzstein & Hwang</div><div class="resource-desc">Free online. Best intuitive intro to probability for ML practitioners</div></div></a>
+      <a href="https://www.youtube.com/playlist?list=PLC58778F28211FA19" class="resource-link" target="_blank"><span class="resource-type type-video">Video</span><div class="resource-body"><div class="resource-title">Probability — MIT OpenCourseWare (6.041)</div><div class="resource-desc">Full semester course, covers Markov chains and Poisson processes in depth</div></div></a>
+      <a href="https://arxiv.org/abs/1206.7328" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">A Practical Guide to Training Restricted Boltzmann Machines — Hinton</div><div class="resource-desc">Classic intuition builder for probabilistic ML; good stochastic thinking primer</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">∇</div>
+      <div>
+        <div class="topic-card-title">Optimization & Deep Learning</div>
+        <div class="topic-card-subtitle">SGD · Adam · Backprop · Neural Nets</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://www.deeplearningbook.org/" class="resource-link" target="_blank"><span class="resource-type type-book">Book</span><div class="resource-body"><div class="resource-title">Deep Learning — Goodfellow, Bengio, Courville</div><div class="resource-desc">Free online. Chapters 1–9 are required reading before deep RL. Covers all the math.</div></div></a>
+      <a href="https://www.youtube.com/playlist?list=PLkDaE6sCZn6Ec-XTbcX1uRg2_u4xOEky0" class="resource-link" target="_blank"><span class="resource-type type-video">Video</span><div class="resource-body"><div class="resource-title">Deep Learning Specialization — Andrew Ng (Coursera)</div><div class="resource-desc">Best intro to neural networks, backprop, and optimization for RL prerequisites</div></div></a>
+      <a href="https://karpathy.github.io/neuralnets/" class="resource-link" target="_blank"><span class="resource-type type-article">Article</span><div class="resource-body"><div class="resource-title">Hacker's Guide to Neural Networks — Andrej Karpathy</div><div class="resource-desc">Hands-on backprop from scratch — the best way to internalize gradients before policy gradients</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🔀</div>
+      <div>
+        <div class="topic-card-title">Dynamic Programming Basics</div>
+        <div class="topic-card-subtitle">Recursion · Bellman · Value Iteration</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://www.cs.cmu.edu/~aarti/Class/10601/slides/dynamic_programming.pdf" class="resource-link" target="_blank"><span class="resource-type type-doc">Docs</span><div class="resource-body"><div class="resource-title">Dynamic Programming — CMU 10-601 Slides</div><div class="resource-desc">Clean introduction to DP principles, directly applicable to value iteration in RL</div></div></a>
+      <a href="https://www.youtube.com/watch?v=oBlleTjkstFE" class="resource-link" target="_blank"><span class="resource-type type-video">Video</span><div class="resource-body"><div class="resource-title">Dynamic Programming — MIT 6.006 (YouTube)</div><div class="resource-desc">Rod cutting, Fibonacci, shortest paths — builds intuition for Bellman equations</div></div></a>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ======================================================= PHASE 2 -->
+
+<section class="phase" id="foundations">
+  <hr class="section-divider">
+  <div class="phase-header">
+    <div class="phase-num">02</div>
+    <div class="phase-meta">
+      <div class="phase-title">RL Foundations — MDPs, Tabular Methods</div>
+      <div class="phase-desc">
+        The mathematical core of RL. Markov Decision Processes, Bellman equations, dynamic programming, Monte Carlo methods, and temporal-difference learning. Master tabular methods before neural networks — otherwise you'll never debug deep RL.
+      </div>
+      <div class="phase-tags">
+        <span class="phase-time">⏱ 6–8 weeks</span>
+        <span class="phase-tag">MDP · TD · MC · Q-Learning · SARSA</span>
+        <span class="diff-badge diff-intermediate">Intermediate</span>
+      </div>
+    </div>
+  </div>
+
+<button class="collapse-toggle" onclick="toggle(this)">▼ Collapse</button>
+
+  <div class="phase-body">
+    <div class="math-box">
+      <div class="math-box-title">// Core Equations</div>
+      <div class="math-grid">
+        <div class="math-item"><div class="math-item-name">Bellman Expectation</div><div class="math-item-desc">V(s) = Σₐ π(a|s) [R(s,a) + γ Σₛ' P(s'|s,a) V(s')]</div></div>
+        <div class="math-item"><div class="math-item-name">Bellman Optimality</div><div class="math-item-desc">V*(s) = maxₐ [R(s,a) + γ Σₛ' P(s'|s,a) V*(s')]</div></div>
+        <div class="math-item"><div class="math-item-name">TD(0) Update</div><div class="math-item-desc">V(s) ← V(s) + α[r + γV(s') − V(s)]</div></div>
+        <div class="math-item"><div class="math-item-name">Q-Learning</div><div class="math-item-desc">Q(s,a) ← Q(s,a) + α[r + γ maxₐ' Q(s',a') − Q(s,a)]</div></div>
+        <div class="math-item"><div class="math-item-name">SARSA (on-policy)</div><div class="math-item-desc">Q(s,a) ← Q(s,a) + α[r + γQ(s',a') − Q(s,a)]</div></div>
+        <div class="math-item"><div class="math-item-name">Return Gt</div><div class="math-item-desc">Gₜ = rₜ₊₁ + γrₜ₊₂ + γ²rₜ₊₃ + … = Σₖ₌₀∞ γᵏ rₜ₊ₖ₊₁</div></div>
+      </div>
+    </div>
+
+```
+<div class="topics-grid">
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">📖</div>
+      <div>
+        <div class="topic-card-title">Sutton & Barto — The Bible</div>
+        <div class="topic-card-subtitle">MDP · DP · MC · TD · Full Coverage</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="http://incompleteideas.net/book/RLbook2020.pdf" class="resource-link" target="_blank"><span class="resource-type type-book">Book</span><div class="resource-body"><div class="resource-title">Reinforcement Learning: An Introduction — Sutton & Barto (2nd Ed, free PDF)</div><div class="resource-desc">THE textbook. Read every chapter. Exercises are essential. Don't skip chapters 2–7.</div></div></a>
+      <a href="https://www.youtube.com/playlist?list=PLqYmG7hTraZDM-OYHWgPebj2MfCFzFObQ" class="resource-link" target="_blank"><span class="resource-type type-video">Video</span><div class="resource-body"><div class="resource-title">RL Course — David Silver (DeepMind, YouTube)</div><div class="resource-desc">10-lecture UCL course by one of AlphaGo's creators. Perfectly complements Sutton & Barto.</div></div></a>
+      <a href="https://spinningup.openai.com/en/latest/" class="resource-link" target="_blank"><span class="resource-type type-doc">Docs</span><div class="resource-body"><div class="resource-title">OpenAI Spinning Up in Deep RL</div><div class="resource-desc">Best practical introduction combining theory and code. Key algorithms fully implemented.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🎰</div>
+      <div>
+        <div class="topic-card-title">Multi-Armed Bandits</div>
+        <div class="topic-card-subtitle">ε-greedy · UCB · Thompson Sampling</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="http://incompleteideas.net/book/RLbook2020.pdf" class="resource-link" target="_blank"><span class="resource-type type-book">Book</span><div class="resource-body"><div class="resource-title">Sutton & Barto Ch. 2 — Multi-armed Bandits</div><div class="resource-desc">ε-greedy, optimistic initial values, UCB, gradient bandits — foundational exploration</div></div></a>
+      <a href="https://arxiv.org/abs/1402.6028" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">A Tutorial on Thompson Sampling — Russo et al. (2017)</div><div class="resource-desc">Comprehensive tutorial on Bayesian exploration; Thompson sampling is SOTA for bandits</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">⚡</div>
+      <div>
+        <div class="topic-card-title">Temporal Difference Learning</div>
+        <div class="topic-card-subtitle">TD(0) · TD(λ) · Eligibility Traces</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://www.cs.cmu.edu/~./sutton/papers/sutton-88.pdf" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Learning to Predict by the Methods of Temporal Differences — Sutton (1988)</div><div class="resource-desc"><span class="star">★</span> The original TD paper. Short, clear, foundational. Must read.</div></div></a>
+      <a href="https://link.springer.com/article/10.1007/BF00115009" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Q-Learning — Watkins & Dayan (1992)</div><div class="resource-desc"><span class="star">★</span> Original Q-learning paper. Off-policy TD control with convergence proof.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🎲</div>
+      <div>
+        <div class="topic-card-title">Monte Carlo Methods</div>
+        <div class="topic-card-subtitle">MC Prediction · Control · Importance Sampling</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="http://incompleteideas.net/book/RLbook2020.pdf" class="resource-link" target="_blank"><span class="resource-type type-book">Book</span><div class="resource-body"><div class="resource-title">Sutton & Barto Ch. 5 — Monte Carlo Methods</div><div class="resource-desc">MC prediction, MC control, off-policy MC with importance sampling corrections</div></div></a>
+      <a href="https://www.youtube.com/watch?v=PnHCvfgC_ZA" class="resource-link" target="_blank"><span class="resource-type type-video">Video</span><div class="resource-body"><div class="resource-title">Monte Carlo Methods in RL — David Silver Lecture 4</div><div class="resource-desc">Clear walkthrough of first-visit and every-visit MC, on/off-policy learning</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">📐</div>
+      <div>
+        <div class="topic-card-title">Dynamic Programming in RL</div>
+        <div class="topic-card-subtitle">Policy Evaluation · Iteration · Value Iteration</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="http://incompleteideas.net/book/RLbook2020.pdf" class="resource-link" target="_blank"><span class="resource-type type-book">Book</span><div class="resource-body"><div class="resource-title">Sutton & Barto Ch. 4 — Dynamic Programming</div><div class="resource-desc">Policy evaluation, policy improvement, policy iteration, value iteration — theory and code</div></div></a>
+      <a href="https://cs.stanford.edu/people/karpathy/reinforcejs/gridworld_dp.html" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">Gridworld DP Demo — Andrej Karpathy</div><div class="resource-desc">Interactive visual demonstration of value/policy iteration — watch it converge in real time</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🏋️</div>
+      <div>
+        <div class="topic-card-title">Courses & Structured Learning</div>
+        <div class="topic-card-subtitle">Full Courses for Foundations Phase</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://www.coursera.org/specializations/reinforcement-learning" class="resource-link" target="_blank"><span class="resource-type type-course">Course</span><div class="resource-body"><div class="resource-title">RL Specialization — University of Alberta (Coursera)</div><div class="resource-desc">4-course series, directly follows Sutton & Barto, excellent programming assignments</div></div></a>
+      <a href="https://rail.eecs.berkeley.edu/deeprlcourse/" class="resource-link" target="_blank"><span class="resource-type type-course">Course</span><div class="resource-body"><div class="resource-title">Deep RL Course — UC Berkeley CS285 (free materials)</div><div class="resource-desc">Levine's graduate course slides, videos, and HW. Bridges foundations → deep RL perfectly.</div></div></a>
+      <a href="https://huggingface.co/learn/deep-rl-course/unit0/introduction" class="resource-link" target="_blank"><span class="resource-type type-course">Course</span><div class="resource-body"><div class="resource-title">Deep RL Course — Hugging Face (free)</div><div class="resource-desc">Hands-on, practical, project-based. Great complement to theory-heavy textbooks.</div></div></a>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ======================================================= PHASE 3 -->
+
+<section class="phase" id="deep-rl">
+  <hr class="section-divider">
+  <div class="phase-header">
+    <div class="phase-num">03</div>
+    <div class="phase-meta">
+      <div class="phase-title">Deep RL — Value-Based & Policy-Based</div>
+      <div class="phase-desc">
+        The core of modern RL. DQN and its extensions, policy gradient theorem, Actor-Critic architectures, and PPO. The PPO implementation project is the single most important hands-on milestone in the entire roadmap.
+      </div>
+      <div class="phase-tags">
+        <span class="phase-time">⏱ 8–10 weeks</span>
+        <span class="phase-tag">DQN · A3C · PPO · DDPG · SAC</span>
+        <span class="diff-badge diff-core">Core</span>
+      </div>
+    </div>
+  </div>
+
+<button class="collapse-toggle" onclick="toggle(this)">▼ Collapse</button>
+
+  <div class="phase-body">
+    <div class="math-box">
+      <div class="math-box-title">// Key Deep RL Equations</div>
+      <div class="math-grid">
+        <div class="math-item"><div class="math-item-name">Policy Gradient Theorem</div><div class="math-item-desc">∇J(θ) = Eπ[∇log π(a|s;θ) · Qπ(s,a)]</div></div>
+        <div class="math-item"><div class="math-item-name">Actor-Critic Advantage</div><div class="math-item-desc">A(s,a) = Q(s,a) − V(s) = r + γV(s') − V(s)</div></div>
+        <div class="math-item"><div class="math-item-name">PPO Clipped Objective</div><div class="math-item-desc">L_CLIP = E[min(rₜ(θ)Aₜ, clip(rₜ,1±ε)Aₜ)]</div></div>
+        <div class="math-item"><div class="math-item-name">DQN Loss</div><div class="math-item-desc">L = (r + γ maxₐ' Q̄(s',a') − Q(s,a))²</div></div>
+        <div class="math-item"><div class="math-item-name">Entropy Bonus</div><div class="math-item-desc">J(θ) = Σₜ E[rₜ + α H(π(·|sₜ))] — used in SAC</div></div>
+        <div class="math-item"><div class="math-item-name">GAE (Advantage Estimation)</div><div class="math-item-desc">Aₜ = Σₗ₌₀∞ (γλ)ˡ δₜ₊ₗ where δₜ = rₜ + γV(sₜ₊₁) − V(sₜ)</div></div>
+      </div>
+    </div>
+
+```
+<div class="topics-grid">
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🎮</div>
+      <div>
+        <div class="topic-card-title">Deep Q-Networks (DQN) & Extensions</div>
+        <div class="topic-card-subtitle">DQN · Double DQN · Dueling · PER · Rainbow</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1312.5602" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Playing Atari with Deep RL — Mnih et al., DeepMind (2013) ★</div><div class="resource-desc">The paper that launched modern deep RL. Experience replay + target network = DQN.</div></div></a>
+      <a href="https://arxiv.org/abs/1509.06461" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Double DQN — van Hasselt et al. (2015)</div><div class="resource-desc">Fixes Q-value overestimation by decoupling action selection and evaluation</div></div></a>
+      <a href="https://arxiv.org/abs/1511.05952" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Prioritized Experience Replay — Schaul et al. (2015)</div><div class="resource-desc">Sample transitions proportional to TD-error magnitude; dramatically improves sample efficiency</div></div></a>
+      <a href="https://arxiv.org/abs/1710.02298" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Rainbow: Combining Improvements in DQN — Hessel et al. (2017)</div><div class="resource-desc">Combines 6 DQN improvements. Know which components matter most and why.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">📈</div>
+      <div>
+        <div class="topic-card-title">Policy Gradient Methods</div>
+        <div class="topic-card-subtitle">REINFORCE · Baseline · Variance Reduction</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://people.cs.umass.edu/~barto/courses/cs687/williams92simple.pdf" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Simple Statistical Gradient-Following — Williams (1992) ★</div><div class="resource-desc">Original REINFORCE algorithm. Foundational policy gradient paper. Short and essential.</div></div></a>
+      <a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html" class="resource-link" target="_blank"><span class="resource-type type-article">Article</span><div class="resource-body"><div class="resource-title">Policy Optimization Intro — OpenAI Spinning Up</div><div class="resource-desc">Clearest derivation of the policy gradient theorem with variance reduction via baselines</div></div></a>
+      <a href="https://arxiv.org/abs/1506.02438" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">High-Dimensional Continuous Control via GAE — Schulman et al. (2015)</div><div class="resource-desc">Generalized Advantage Estimation (GAE) — bias-variance tradeoff in advantage estimation</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🎭</div>
+      <div>
+        <div class="topic-card-title">Actor-Critic Methods</div>
+        <div class="topic-card-subtitle">A2C · A3C · TD3 · Asynchronous Methods</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1602.01783" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Asynchronous Methods for Deep RL (A3C) — Mnih et al. (2016) ★</div><div class="resource-desc">Parallel workers replace replay buffer. A3C/A2C remains a key baseline for all tasks.</div></div></a>
+      <a href="https://arxiv.org/abs/1802.09477" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">TD3: Addressing Function Approximation Error — Fujimoto et al. (2018)</div><div class="resource-desc">Twin critics + delayed policy updates + target policy smoothing. SOTA continuous control.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🔒</div>
+      <div>
+        <div class="topic-card-title">Trust Region & PPO</div>
+        <div class="topic-card-subtitle">TRPO · PPO · Clipping · KL Constraint</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1502.05477" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Trust Region Policy Optimization (TRPO) — Schulman et al. (2015) ★</div><div class="resource-desc">Monotonic policy improvement with KL constraint. Mathematical foundation for PPO.</div></div></a>
+      <a href="https://arxiv.org/abs/1707.06347" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Proximal Policy Optimization (PPO) — Schulman et al. (2017) ★</div><div class="resource-desc">The most widely used deep RL algorithm. Clipped surrogate objective replaces KL penalty.</div></div></a>
+      <a href="https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details/" class="resource-link" target="_blank"><span class="resource-type type-article">Article</span><div class="resource-body"><div class="resource-title">37 PPO Implementation Details — Costa Huang</div><div class="resource-desc">The most important engineering article for deep RL. Every detail that makes PPO work in practice.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🌊</div>
+      <div>
+        <div class="topic-card-title">Soft Actor-Critic (SAC)</div>
+        <div class="topic-card-subtitle">Entropy Regularization · Maximum Entropy RL</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1801.01290" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">SAC: Off-Policy Maximum Entropy RL — Haarnoja et al. (2018) ★</div><div class="resource-desc">Entropy-regularized RL. SOTA on continuous control. Robust, sample-efficient, widely used.</div></div></a>
+      <a href="https://arxiv.org/abs/1812.05905" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">SAC Algorithms and Applications — Haarnoja et al. (2018)</div><div class="resource-desc">SAC with automatic temperature tuning. The version you should actually implement.</div></div></a>
+      <a href="https://github.com/DLR-RM/stable-baselines3" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">Stable Baselines 3 — Reference Implementations</div><div class="resource-desc">Clean PyTorch implementations of PPO, SAC, TD3, DQN. Read the source code.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🏗️</div>
+      <div>
+        <div class="topic-card-title">RL Libraries & Frameworks</div>
+        <div class="topic-card-subtitle">CleanRL · SB3 · RLlib · Tianshou</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://github.com/vwxyzjn/cleanrl" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">CleanRL — Single-file RL Implementations</div><div class="resource-desc">Each algorithm in one file, no abstractions. Best codebase to learn from. Read every file.</div></div></a>
+      <a href="https://docs.ray.io/en/latest/rllib/index.html" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">RLlib — Scalable RL (Ray)</div><div class="resource-desc">Production-grade distributed RL. Used at scale in industry. Good for multi-agent & parallel.</div></div></a>
+      <a href="https://github.com/google-deepmind/acme" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">Acme — DeepMind RL Framework (JAX/TF)</div><div class="resource-desc">Research framework from DeepMind. Well-structured, used in many SOTA papers.</div></div></a>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ======================================================= PHASE 4 -->
+
+<section class="phase" id="advanced">
+  <hr class="section-divider">
+  <div class="phase-header">
+    <div class="phase-num">04</div>
+    <div class="phase-meta">
+      <div class="phase-title">Advanced Methods — Model-Based, Hierarchical, Multi-Agent</div>
+      <div class="phase-desc">
+        Model-based RL, world models, hierarchical RL, exploration strategies, multi-agent systems, and offline RL. This is where you go from "knows deep RL" to "can research and publish."
+      </div>
+      <div class="phase-tags">
+        <span class="phase-time">⏱ 8–10 weeks</span>
+        <span class="phase-tag">MBRL · World Models · MARL · Offline RL · Exploration</span>
+        <span class="diff-badge diff-advanced">Advanced</span>
+      </div>
+    </div>
+  </div>
+
+<button class="collapse-toggle" onclick="toggle(this)">▼ Collapse</button>
+
+  <div class="phase-body">
+    <div class="topics-grid">
+
+```
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🌍</div>
+      <div>
+        <div class="topic-card-title">Model-Based RL</div>
+        <div class="topic-card-subtitle">Dyna · MBPO · MuZero · World Models</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="http://incompleteideas.net/papers/sutton-90.pdf" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Dyna, an Integrated Architecture for Learning — Sutton (1990) ★</div><div class="resource-desc">Original Dyna paper — using learned models for planning and data augmentation</div></div></a>
+      <a href="https://arxiv.org/abs/1907.02057" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">MBPO: When to Trust Your Model — Janner et al. (2019)</div><div class="resource-desc">Model-based policy optimization with short model rollouts. Sample-efficient MBRL.</div></div></a>
+      <a href="https://arxiv.org/abs/1911.08265" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">MuZero — Schrittwieser et al. DeepMind (2020) ★</div><div class="resource-desc">Learns a model of latent dynamics for planning. Masters Go, chess, Atari without rules.</div></div></a>
+      <a href="https://worldmodels.github.io/" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">World Models — Ha & Schmidhuber (2018)</div><div class="resource-desc">Train a dream model (VAE + RNN + controller). Seminal work on imagination-based RL.</div></div></a>
+      <a href="https://arxiv.org/abs/2301.04104" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">DreamerV3 — Hafner et al. (2023)</div><div class="resource-desc">RSSM world model, works across domains from Atari to robotic tasks without tuning</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🔍</div>
+      <div>
+        <div class="topic-card-title">Exploration Strategies</div>
+        <div class="topic-card-subtitle">Curiosity · RND · Count-Based · Go-Explore</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1705.05363" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Curiosity-Driven Exploration — Pathak et al. (2017)</div><div class="resource-desc">Intrinsic reward from prediction error of an ICM. Solves hard-exploration Atari games.</div></div></a>
+      <a href="https://arxiv.org/abs/1810.12894" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Random Network Distillation (RND) — Burda et al. (2018)</div><div class="resource-desc">Simpler intrinsic reward via distilling a random fixed network. SOTA on Montezuma's Revenge.</div></div></a>
+      <a href="https://arxiv.org/abs/1901.10995" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Go-Explore: Hard Exploration Problems — Ecoffet et al. (2019)</div><div class="resource-desc">Return-then-explore paradigm. Achieves superhuman scores on Pitfall and Montezuma.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🏛️</div>
+      <div>
+        <div class="topic-card-title">Hierarchical RL</div>
+        <div class="topic-card-subtitle">Options · HRL · HIRO · Subgoals</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1604.06057" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">The Option-Critic Architecture — Bacon et al. (2017)</div><div class="resource-desc">Learns options (temporal abstractions) and their policies end-to-end with a single gradient</div></div></a>
+      <a href="https://arxiv.org/abs/1805.08296" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">HIRO: Data-Efficient HRL — Nachum et al. (2018)</div><div class="resource-desc">Two-level hierarchy with off-policy correction. Strong on continuous control locomotion tasks.</div></div></a>
+      <a href="https://www.cs.toronto.edu/~fritz/absps/dh93.pdf" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Feudal Reinforcement Learning — Dayan & Hinton (1993)</div><div class="resource-desc">Foundational hierarchical RL with manager/worker decomposition. Still conceptually central.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">👥</div>
+      <div>
+        <div class="topic-card-title">Multi-Agent RL (MARL)</div>
+        <div class="topic-card-subtitle">CTDE · QMIX · MADDPG · OpenSpiel</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1706.02275" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">MADDPG: Multi-Agent Actor-Critic — Lowe et al. (2017)</div><div class="resource-desc">Centralized training, decentralized execution (CTDE) paradigm. Standard MARL baseline.</div></div></a>
+      <a href="https://arxiv.org/abs/1803.11485" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">QMIX: Monotonic Value Function Factorization — Rashid et al. (2018)</div><div class="resource-desc">Cooperative MARL with factored Q-functions under monotonicity constraint</div></div></a>
+      <a href="https://github.com/google-deepmind/open_spiel" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">OpenSpiel — DeepMind Game Theory RL Framework</div><div class="resource-desc">80+ games (Chess, Go, Poker, etc.), full MARL/game-theory environment suite</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">📚</div>
+      <div>
+        <div class="topic-card-title">Offline RL & Batch RL</div>
+        <div class="topic-card-subtitle">CQL · IQL · TD3+BC · Decision Transformer</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/2005.01643" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Conservative Q-Learning (CQL) — Kumar et al. (2020) ★</div><div class="resource-desc">Penalizes Q-values on OOD actions. SOTA offline RL algorithm; widely used in robotics.</div></div></a>
+      <a href="https://arxiv.org/abs/2110.06169" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">IQL: Offline RL via In-Sample Q-Learning — Kostrikov et al. (2021)</div><div class="resource-desc">Avoids querying OOD actions entirely; elegant and practical offline RL method</div></div></a>
+      <a href="https://arxiv.org/abs/2106.01345" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Decision Transformer — Chen et al. (2021)</div><div class="resource-desc">Sequence modeling approach to offline RL using transformer architecture</div></div></a>
+      <a href="https://github.com/rail-berkeley/d4rl" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">D4RL — Offline RL Benchmark Dataset Suite</div><div class="resource-desc">Standard offline RL datasets: locomotion, antmaze, kitchen. Used in all offline RL papers.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🤖</div>
+      <div>
+        <div class="topic-card-title">RL for Robotics & Control</div>
+        <div class="topic-card-subtitle">MuJoCo · IsaacGym · Sim-to-Real · Dexterous</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://mujoco.org/" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">MuJoCo Physics Engine — DeepMind</div><div class="resource-desc">Standard physics simulator for continuous control RL. Free since 2021. Learn it deeply.</div></div></a>
+      <a href="https://arxiv.org/abs/1910.07113" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Learning Dexterous In-Hand Manipulation — OpenAI (Dactyl)</div><div class="resource-desc">Rubik's cube solving with robot hand. Domain randomization + PPO + LSTM at scale.</div></div></a>
+      <a href="https://developer.nvidia.com/isaac-gym" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">Isaac Gym — NVIDIA GPU-Accelerated Robot RL</div><div class="resource-desc">Thousands of parallel environments on GPU. 1000× speedup over CPU simulation.</div></div></a>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ======================================================= PHASE 5 -->
+
+<section class="phase" id="systems">
+  <hr class="section-divider">
+  <div class="phase-header">
+    <div class="phase-num">05</div>
+    <div class="phase-meta">
+      <div class="phase-title">Systems, Infrastructure & Scalable RL</div>
+      <div class="phase-desc">
+        Distributed RL systems, vectorized environments, GPU-accelerated training, RL for LLMs, and the infrastructure behind AlphaStar and OpenAI Five. This is what separates RL researchers from RL systems engineers.
+      </div>
+      <div class="phase-tags">
+        <span class="phase-time">⏱ 6–8 weeks</span>
+        <span class="phase-tag">Distributed · IMPALA · Envpool · JAX RL · Infrastructure</span>
+        <span class="diff-badge diff-expert">Expert</span>
+      </div>
+    </div>
+  </div>
+
+<button class="collapse-toggle" onclick="toggle(this)">▼ Collapse</button>
+
+  <div class="phase-body">
+    <div class="topics-grid">
+
+```
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">⚡</div>
+      <div>
+        <div class="topic-card-title">Distributed RL Systems</div>
+        <div class="topic-card-subtitle">IMPALA · Ape-X · R2D2 · SEED RL</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1802.01561" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">IMPALA: Scalable Distributed Deep RL — Espeholt et al. (2018) ★</div><div class="resource-desc">V-trace off-policy correction for distributed actor-learner architecture. Hundreds of actors.</div></div></a>
+      <a href="https://arxiv.org/abs/1803.00933" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Ape-X: Distributed Prioritized Experience Replay — Horgan et al. (2018)</div><div class="resource-desc">Centralized replay with distributed actors. Dramatically improves data efficiency.</div></div></a>
+      <a href="https://arxiv.org/abs/1909.01500" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">SEED RL: Scalable and Efficient Deep RL — Espeholt et al. (2019)</div><div class="resource-desc">Centralized inference on TPU/GPU with gRPC actors. 80k FPS on Atari, 2.4M on DMLAB.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🚀</div>
+      <div>
+        <div class="topic-card-title">GPU-Accelerated Environments</div>
+        <div class="topic-card-subtitle">Envpool · Brax · Gymnax · JAX Environments</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://github.com/sail-sg/envpool" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">EnvPool — C++/CUDA Parallel Environments</div><div class="resource-desc">1M+ FPS for Atari with batched async environments. Must know for production RL.</div></div></a>
+      <a href="https://arxiv.org/abs/2109.06716" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Brax: Differentiable Physics Engine — Freeman et al. (2021)</div><div class="resource-desc">JAX-based physics engine. 100M+ physics steps/second on GPU. Gymnax for classic envs.</div></div></a>
+      <a href="https://github.com/luchris429/purejaxrl" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">PureJaxRL — Full RL Pipelines in JAX</div><div class="resource-desc">End-to-end JIT-compiled RL. Entire training loop on GPU/TPU. 1000× speedup on PPO.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🏟️</div>
+      <div>
+        <div class="topic-card-title">Large-Scale Game Playing Systems</div>
+        <div class="topic-card-subtitle">AlphaGo · AlphaStar · OpenAI Five</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://www.nature.com/articles/nature16961" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Mastering Go with Deep Neural Networks — AlphaGo (Silver et al., 2016) ★</div><div class="resource-desc">MCTS + policy/value networks + self-play. Landmark achievement in game AI.</div></div></a>
+      <a href="https://arxiv.org/abs/1712.01815" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">AlphaZero: Mastering Chess, Shogi and Go — Silver et al. (2017) ★</div><div class="resource-desc">Tabula rasa self-play with no human data. General game-playing paradigm.</div></div></a>
+      <a href="https://www.nature.com/articles/s41586-019-1724-z" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Grandmaster Level in StarCraft II — AlphaStar (Vinyals et al., 2019)</div><div class="resource-desc">League training, pointer networks, multi-agent self-play. Complex real-time strategy RL.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🧪</div>
+      <div>
+        <div class="topic-card-title">Evaluation & Benchmarking</div>
+        <div class="topic-card-subtitle">ALE · DMControl · NetHack · Procgen</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://github.com/Farama-Foundation/Arcade-Learning-Environment" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">Arcade Learning Environment (ALE) — Atari</div><div class="resource-desc">57-game Atari benchmark. Standard evaluation suite for discrete action RL algorithms.</div></div></a>
+      <a href="https://github.com/deepmind/dm_control" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">DM Control Suite — DeepMind</div><div class="resource-desc">MuJoCo continuous control tasks: cheetah, walker, reacher, humanoid. Standard benchmark.</div></div></a>
+      <a href="https://arxiv.org/abs/1912.01588" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Procgen: Measuring Sample Efficiency — Cobbe et al. (2019)</div><div class="resource-desc">Procedurally generated environments for testing generalization. Hard train/test split.</div></div></a>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ======================================================= PHASE 6 -->
+
+<section class="phase" id="frontier">
+  <hr class="section-divider">
+  <div class="phase-header">
+    <div class="phase-num">06</div>
+    <div class="phase-meta">
+      <div class="phase-title">Frontier RL — RLHF, RL for LLMs & Interview Prep</div>
+      <div class="phase-desc">
+        RL from human feedback, Constitutional AI, reward modeling, RL for reasoning (o1/R1 paradigm), safe RL, and actual interview question patterns from DeepMind, OpenAI, Anthropic, Google, xAI.
+      </div>
+      <div class="phase-tags">
+        <span class="phase-time">⏱ 4–6 weeks</span>
+        <span class="phase-tag">RLHF · PPO for LLMs · Safe RL · RL for Reasoning</span>
+        <span class="diff-badge diff-expert">Expert</span>
+      </div>
+    </div>
+  </div>
+
+<button class="collapse-toggle" onclick="toggle(this)">▼ Collapse</button>
+
+  <div class="phase-body">
+    <div class="topics-grid">
+
+```
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🧠</div>
+      <div>
+        <div class="topic-card-title">RL from Human Feedback (RLHF)</div>
+        <div class="topic-card-subtitle">Reward Modeling · PPO for LLMs · InstructGPT</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1706.03741" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Deep RL from Human Preferences — Christiano et al. (2017) ★</div><div class="resource-desc">Original RLHF paper. Human preferences over trajectory clips train a reward model.</div></div></a>
+      <a href="https://arxiv.org/abs/2203.02155" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">InstructGPT: Training LLMs to Follow Instructions — Ouyang et al. (2022) ★</div><div class="resource-desc">SFT → Reward Model → PPO pipeline. The standard RLHF recipe for LLMs.</div></div></a>
+      <a href="https://arxiv.org/abs/2204.05862" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Constitutional AI — Bai et al., Anthropic (2022) ★</div><div class="resource-desc">Principles-guided RLHF without human labels on harmful outputs. RL from AI Feedback (RLAIF).</div></div></a>
+      <a href="https://huggingface.co/blog/rlhf" class="resource-link" target="_blank"><span class="resource-type type-article">Article</span><div class="resource-body"><div class="resource-title">Illustrating RLHF — Hugging Face Blog</div><div class="resource-desc">Clearest visual explanation of the full RLHF pipeline with code pointers</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">💭</div>
+      <div>
+        <div class="topic-card-title">RL for Reasoning (o1/R1 Paradigm)</div>
+        <div class="topic-card-subtitle">GRPO · Process Rewards · Chain-of-Thought RL</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/2501.12599" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">DeepSeek-R1: RL for Reasoning LLMs (2025) ★</div><div class="resource-desc">GRPO + group-relative rewards. Emergent chain-of-thought reasoning from pure RL without SFT.</div></div></a>
+      <a href="https://arxiv.org/abs/2305.20050" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Let's Verify Step by Step — Lightman et al. (2023)</div><div class="resource-desc">Process reward models (PRMs) vs outcome reward models (ORMs) for math reasoning</div></div></a>
+      <a href="https://arxiv.org/abs/2402.03300" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">GRPO: Group Relative Policy Optimization (2024)</div><div class="resource-desc">PPO variant without a value function — uses relative reward within a batch group</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🛡️</div>
+      <div>
+        <div class="topic-card-title">Safe & Constrained RL</div>
+        <div class="topic-card-subtitle">CPO · Lagrangian · Safe Exploration · CMDP</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1705.10528" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Constrained Policy Optimization (CPO) — Achiam et al. (2017)</div><div class="resource-desc">Trust-region method with safety constraints. Foundation of safe RL. Josh Achiam (now OpenAI CEO).</div></div></a>
+      <a href="https://arxiv.org/abs/2210.01111" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">Safety Gym & Benchmarks — Ray, Achiam, Amodei (OpenAI)</div><div class="resource-desc">Standard suite for evaluating safe RL methods. Point/Car/Doggo robots with cost constraints.</div></div></a>
+      <a href="https://github.com/PKU-Alignment/safety-gymnasium" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">Safety Gymnasium — PKU Alignment Lab</div><div class="resource-desc">Updated safe RL benchmark suite. MuJoCo-based, standardized safety-constrained environments.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🔄</div>
+      <div>
+        <div class="topic-card-title">Direct Preference Optimization & Beyond</div>
+        <div class="topic-card-subtitle">DPO · IPO · ORPO · Reward-Free Alignment</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/2305.18290" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">DPO: Direct Preference Optimization — Rafailov et al. (2023) ★</div><div class="resource-desc">Bypasses explicit reward modeling. Implicit reward from policy ratio. Simple, effective.</div></div></a>
+      <a href="https://arxiv.org/abs/2310.12036" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">A General Theoretical Paradigm for DPO (IPO) — Azar et al. (2023)</div><div class="resource-desc">Fixes DPO overfitting to deterministic policies; better regularization via identity transform</div></div></a>
+      <a href="https://github.com/huggingface/trl" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">TRL — Hugging Face Transformer RL Library</div><div class="resource-desc">PPO, DPO, GRPO, SFT trainers for LLMs. The standard library for RLHF in practice.</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">📊</div>
+      <div>
+        <div class="topic-card-title">Meta-RL & Generalization</div>
+        <div class="topic-card-subtitle">MAML · RL² · In-Context RL · Task Distribution</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://arxiv.org/abs/1703.03400" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">MAML: Model-Agnostic Meta-Learning — Finn et al. (2017) ★</div><div class="resource-desc">Fast adaptation from few examples via gradient-based meta-learning. Works for RL too.</div></div></a>
+      <a href="https://arxiv.org/abs/1611.02779" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">RL²: Fast RL via Slow RL — Duan et al. (2016)</div><div class="resource-desc">Recurrent network as a learning algorithm. Few-shot RL across task distributions.</div></div></a>
+      <a href="https://arxiv.org/abs/2301.07608" class="resource-link" target="_blank"><span class="resource-type type-paper">Paper</span><div class="resource-body"><div class="resource-title">In-Context Reinforcement Learning — Laskin et al. (2023)</div><div class="resource-desc">Algorithm Distillation: distill RL learning histories so transformers learn in-context</div></div></a>
+    </div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-card-header">
+      <div class="topic-icon">🎯</div>
+      <div>
+        <div class="topic-card-title">Practice Platforms</div>
+        <div class="topic-card-subtitle">Implementation · Projects · Competitions</div>
+      </div>
+    </div>
+    <div class="topic-resources">
+      <a href="https://github.com/vwxyzjn/cleanrl" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">CleanRL — Implement Every Algorithm from Scratch</div><div class="resource-desc">Single-file implementations. Goal: implement DQN, PPO, SAC from scratch without help.</div></div></a>
+      <a href="https://www.kaggle.com/competitions?search=reinforcement" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">Kaggle RL Competitions (Lux AI, Football, etc.)</div><div class="resource-desc">Competitive multi-agent RL environments. Great for building intuition for real problems.</div></div></a>
+      <a href="https://github.com/openai/baselines" class="resource-link" target="_blank"><span class="resource-type type-tool">Tool</span><div class="resource-body"><div class="resource-title">OpenAI Baselines — Reference Code</div><div class="resource-desc">Original OpenAI implementations. Historical reference; use CleanRL for clean modern code.</div></div></a>
+      <a href="https://lilianweng.github.io/lil-log/" class="resource-link" target="_blank"><span class="resource-type type-article">Article</span><div class="resource-body"><div class="resource-title">Lilian Weng's RL Blog — Lil'Log</div><div class="resource-desc">Most comprehensive blog on RL. Every major algorithm explained precisely with math. Bookmark it.</div></div></a>
+    </div>
+  </div>
+
+</div>
+
+<!-- INTERVIEW SECTION -->
+<div class="interview-section">
+  <div class="interview-header">
+    🎯 Common Interview Questions by Company
+  </div>
+  <div class="interview-grid">
+    <div class="interview-company">
+      <div class="company-name" style="color: #0090ff">🔵 Google DeepMind</div>
+      <div class="interview-q">Derive the policy gradient theorem from scratch</div>
+      <div class="interview-q">Explain the bias-variance tradeoff in GAE (λ=0 vs λ=1)</div>
+      <div class="interview-q">Why does Q-learning overestimate? How does Double DQN fix it?</div>
+      <div class="interview-q">Design an exploration strategy for a sparse reward maze</div>
+      <div class="interview-q">What is the deadly triad in RL? How does DQN avoid it?</div>
+      <div class="interview-q">Implement value iteration for a gridworld</div>
+    </div>
+    <div class="interview-company">
+      <div class="company-name" style="color: #00d4aa">🟢 OpenAI / Anthropic</div>
+      <div class="interview-q">Walk through the full RLHF pipeline (SFT → RM → PPO)</div>
+      <div class="interview-q">What are the main failure modes of reward hacking?</div>
+      <div class="interview-q">Explain KL penalty in PPO and RLHF — same concept?</div>
+      <div class="interview-q">How does DPO differ from PPO for alignment?</div>
+      <div class="interview-q">Design a reward model evaluation protocol</div>
+      <div class="interview-q">What is Goodhart's law and why does it matter for RL?</div>
+    </div>
+    <div class="interview-company">
+      <div class="company-name" style="color: #f59e0b">🟡 Industry / Research Labs</div>
+      <div class="interview-q">Implement SAC with automatic temperature tuning</div>
+      <div class="interview-q">How does IMPALA handle off-policy data with V-trace?</div>
+      <div class="interview-q">Explain credit assignment over long horizons</div>
+      <div class="interview-q">What are the tradeoffs between model-based and model-free RL?</div>
+      <div class="interview-q">How would you scale PPO to 1000 parallel environments?</div>
+    </div>
+    <div class="interview-company">
+      <div class="company-name" style="color: #a855f7">⚡ Robotics / Control</div>
+      <div class="interview-q">Explain sim-to-real transfer and domain randomization</div>
+      <div class="interview-q">When would you use offline RL vs online RL for a robot?</div>
+      <div class="interview-q">What is the contact-rich manipulation problem?</div>
+      <div class="interview-q">How does CQL prevent extrapolation error in offline RL?</div>
+      <div class="interview-q">Design a curriculum for training a locomotion policy</div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- PAPERS SECTION -->
+
+<section class="phase">
+  <hr class="section-divider">
+  <div class="papers-title">
+    ∞ Essential Papers — Complete Reading List
+  </div>
+
+  <div class="papers-grid">
+    <a href="https://link.springer.com/article/10.1007/BF00115009" class="paper-card" target="_blank">
+      <div class="paper-year">1992 <span class="star">★</span></div>
+      <div class="paper-name">Q-Learning — Watkins & Dayan</div>
+      <div class="paper-desc">Foundation of off-policy TD control. Convergence guarantees under tabular setting.</div>
+    </a>
+    <a href="https://people.cs.umass.edu/~barto/courses/cs687/williams92simple.pdf" class="paper-card" target="_blank">
+      <div class="paper-year">1992 <span class="star">★</span></div>
+      <div class="paper-name">REINFORCE — Williams</div>
+      <div class="paper-desc">Original policy gradient algorithm. Foundation of all policy-based methods.</div>
+    </a>
+    <a href="https://arxiv.org/abs/1312.5602" class="paper-card" target="_blank">
+      <div class="paper-year">2013 <span class="star">★</span></div>
+      <div class="paper-name">DQN — Mnih et al., DeepMind</div>
+      <div class="paper-desc">Deep RL revolution. Experience replay + target network + CNN on raw pixels.</div>
+    </a>
+    <a href="https://arxiv.org/abs/1502.05477" class="paper-card" target="_blank">
+      <div class="paper-year">2015 <span class="star">★</span></div>
+      <div class="paper-name">TRPO — Schulman et al.</div>
+      <div class="paper-desc">Monotonic policy improvement with trust region. Mathematical foundation for PPO.</div>
+    </a>
+    <a href="https://arxiv.org/abs/1602.01783" class="paper-card" target="_blank">
+      <div class="paper-year">2016 <span class="star">★</span></div>
+      <div class="paper-name">A3C — Mnih et al., DeepMind</div>
+      <div class="paper-desc">Asynchronous parallel actors. Removed replay buffer from on-policy learning.</div>
+    </a>
+    <a href="https://arxiv.org/abs/1707.06347" class="paper-card" target="_blank">
+      <div class="paper-year">2017 <span class="star">★</span></div>
+      <div class="paper-name">PPO — Schulman et al., OpenAI</div>
+      <div class="paper-desc">Most widely used deep RL algorithm. Clipped surrogate objective, simple and effective.</div>
+    </a>
+    <a href="https://arxiv.org/abs/1801.01290" class="paper-card" target="_blank">
+      <div class="paper-year">2018 <span class="star">★</span></div>
+      <div class="paper-name">SAC — Haarnoja et al.</div>
+      <div class="paper-desc">Maximum entropy RL. SOTA continuous control. Off-policy, sample-efficient, stable.</div>
+    </a>
+    <a href="https://arxiv.org/abs/1802.01561" class="paper-card" target="_blank">
+      <div class="paper-year">2018 <span class="star">★</span></div>
+      <div class="paper-name">IMPALA — Espeholt et al.</div>
+      <div class="paper-desc">V-trace correction for distributed RL. Scales to hundreds of actors efficiently.</div>
+    </a>
+    <a href="https://arxiv.org/abs/1911.08265" class="paper-card" target="_blank">
+      <div class="paper-year">2020 <span class="star">★</span></div>
+      <div class="paper-name">MuZero — DeepMind</div>
+      <div class="paper-desc">Planning in latent space without known rules. Unifies model-based RL and game AI.</div>
+    </a>
+    <a href="https://arxiv.org/abs/2005.01643" class="paper-card" target="_blank">
+      <div class="paper-year">2020 <span class="star">★</span></div>
+      <div class="paper-name">CQL: Conservative Q-Learning</div>
+      <div class="paper-desc">SOTA offline RL. Penalizes OOD actions. Foundation for robotics offline RL.</div>
+    </a>
+    <a href="https://arxiv.org/abs/2203.02155" class="paper-card" target="_blank">
+      <div class="paper-year">2022 <span class="star">★</span></div>
+      <div class="paper-name">InstructGPT — Ouyang et al., OpenAI</div>
+      <div class="paper-desc">The RLHF recipe for LLMs. SFT + reward model + PPO. Blueprint for ChatGPT.</div>
+    </a>
+    <a href="https://arxiv.org/abs/2305.18290" class="paper-card" target="_blank">
+      <div class="paper-year">2023 <span class="star">★</span></div>
+      <div class="paper-name">DPO — Rafailov et al.</div>
+      <div class="paper-desc">Reward-free alignment. Implicit reward from policy ratio. Now widely preferred over PPO-RLHF.</div>
+    </a>
+    <a href="https://arxiv.org/abs/2301.04104" class="paper-card" target="_blank">
+      <div class="paper-year">2023</div>
+      <div class="paper-name">DreamerV3 — Hafner et al.</div>
+      <div class="paper-desc">World model that generalizes across domains. Finds diamonds in Minecraft.</div>
+    </a>
+    <a href="https://arxiv.org/abs/2501.12599" class="paper-card" target="_blank">
+      <div class="paper-year">2025 <span class="star">★</span></div>
+      <div class="paper-name">DeepSeek-R1</div>
+      <div class="paper-desc">GRPO for LLM reasoning. Emergent CoT from RL. Paradigm shift in RL for language.</div>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Reinforcement Learning Roadmap — Built for engineers targeting DeepMind, OpenAI, Anthropic, xAI, and research labs<br>
+  <span style="color: var(--border2)">Start with Phase 1. Read Sutton & Barto cover to cover. Implement PPO from scratch. Read every starred paper.</span>
+</footer>
+
+<script>
+  function scrollTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  function toggle(btn) {
+    const body = btn.nextElementSibling;
+    const collapsed = body.classList.toggle('collapsed');
+    btn.textContent = collapsed ? '▶ Expand' : '▼ Collapse';
+  }
+
+  // Highlight active tab on scroll
+  const sections = ['prereqs','foundations','deep-rl','advanced','systems','frontier'];
+  const tabs = document.querySelectorAll('.tab-btn');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && window.scrollY >= el.offsetTop - 120) current = id;
+    });
+    tabs.forEach((tab, i) => {
+      tab.classList.toggle('active', sections[i] === current);
+    });
+  });
+</script>
+
+</body>
+</html>
